@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Braided By Fifi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#B89A6A;--gold-light:#E8D9C0;--dark:#1A1A1A;--mid:#666;
+  --light:#F7F5F2;--white:#FFFFFF;--ff:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',sans-serif;
+}
+
+/* ── EDITOR PANEL ── */
+#editor-toggle{
+  position:fixed;bottom:2rem;right:2rem;z-index:9999;
+  background:var(--dark);color:#fff;border:none;cursor:pointer;
+  padding:.75rem 1.25rem;font-family:var(--fb);font-size:.78rem;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:2px;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);transition:background .2s;
+}
+#editor-toggle:hover{background:var(--gold)}
+#editor-panel{
+  position:fixed;top:0;right:-480px;width:460px;height:100vh;
+  background:#fff;z-index:9998;overflow-y:auto;
+  box-shadow:-4px 0 30px rgba(0,0,0,.15);transition:right .35s ease;
+  font-family:var(--fb);
+}
+#editor-panel.open{right:0}
+.ep-header{
+  padding:1.5rem 1.5rem 1rem;border-bottom:1px solid #eee;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1;
+}
+.ep-header h2{font-size:1rem;font-weight:500;color:#111}
+.ep-close{background:none;border:none;cursor:pointer;font-size:1.4rem;color:#666;line-height:1}
+.ep-tabs{display:flex;border-bottom:1px solid #eee;padding:0 1.5rem}
+.ep-tab{
+  padding:.65rem 1rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;
+  cursor:pointer;color:#888;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;
+}
+.ep-tab.active{color:var(--dark);border-bottom-color:var(--gold)}
+.ep-body{padding:1.5rem}
+.ep-section{display:none}.ep-section.active{display:block}
+.field-group{margin-bottom:1.25rem}
+.field-group label{display:block;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#888;margin-bottom:.4rem}
+.field-group input[type=text],.field-group input[type=email],.field-group input[type=tel],.field-group textarea,.field-group select{
+  width:100%;padding:.6rem .8rem;border:1px solid #ddd;font-family:var(--fb);font-size:.88rem;color:#111;outline:none;border-radius:2px;transition:border-color .2s;
+}
+.field-group input:focus,.field-group textarea:focus,.field-group select:focus{border-color:var(--gold)}
+.field-group textarea{resize:vertical;min-height:80px}
+.ep-btn{
+  width:100%;padding:.75rem;background:var(--dark);color:#fff;
+  border:none;cursor:pointer;font-family:var(--fb);font-size:.78rem;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:2px;transition:background .2s;margin-top:.5rem;
+}
+.ep-btn:hover{background:var(--gold)}
+.ep-btn-outline{
+  background:transparent;border:1px solid #ddd;color:#555;
+}
+.ep-btn-outline:hover{background:#f5f5f5;border-color:#bbb}
+.ep-btn-danger{background:#c0392b}
+.ep-btn-danger:hover{background:#922b21}
+.service-editor-item{
+  border:1px solid #eee;border-radius:4px;padding:1rem;margin-bottom:1rem;background:#fafafa;
+}
+.service-editor-item .item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.service-editor-item .item-title{font-size:.88rem;font-weight:500;color:#111}
+.mini-btn{
+  font-size:.7rem;padding:.3rem .7rem;border:1px solid #ddd;background:#fff;cursor:pointer;border-radius:2px;color:#555;
+}
+.mini-btn:hover{background:#f0f0f0}
+.mini-btn.danger{border-color:#e0b0b0;color:#c0392b}
+.mini-btn.danger:hover{background:#fdf0f0}
+.img-upload-box{
+  border:1.5px dashed #ccc;border-radius:4px;padding:1.25rem;text-align:center;cursor:pointer;
+  transition:border-color .2s;margin-top:.4rem;
+}
+.img-upload-box:hover{border-color:var(--gold)}
+.img-upload-box img{width:100%;max-height:120px;object-fit:cover;border-radius:2px;margin-bottom:.5rem}
+.img-upload-box p{font-size:.75rem;color:#999}
+.upload-hint{font-size:.72rem;color:#aaa;margin-top:.4rem;text-align:center}
+.ep-divider{border:none;border-top:1px solid #eee;margin:1.25rem 0}
+.gallery-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.gallery-thumb{
+  aspect-ratio:1;border:1px solid #eee;border-radius:4px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;background:#fafafa;cursor:pointer;position:relative;
+  transition:border-color .2s;
+}
+.gallery-thumb:hover{border-color:var(--gold)}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+.gallery-thumb .thumb-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.45);
+  display:none;align-items:center;justify-content:center;gap:.5rem;
+}
+.gallery-thumb:hover .thumb-overlay{display:flex}
+.thumb-overlay button{background:#fff;border:none;border-radius:2px;padding:.3rem .6rem;font-size:.7rem;cursor:pointer}
+.gallery-thumb .empty-label{font-size:.72rem;color:#bbb;text-align:center;padding:.5rem}
+.color-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.color-swatch{display:flex;align-items:center;gap:.5rem}
+.color-swatch input[type=color]{width:36px;height:36px;border:1px solid #ddd;border-radius:2px;cursor:pointer;padding:2px}
+.color-swatch span{font-size:.8rem;color:#555}
+
+/* ── SITE STYLES ── */
+body{font-family:var(--fb);background:var(--white);color:var(--dark);line-height:1.6}
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 3rem;border-bottom:.5px solid #E0DAD3;
+  background:var(--white);position:sticky;top:0;z-index:500;
+}
+.nav-logo{font-family:var(--ff);font-size:1.4rem;font-weight:500;letter-spacing:.04em;color:var(--dark);text-decoration:none}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{
+  font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:.6rem 1.5rem;border:1px solid var(--gold);color:var(--gold);
+  background:transparent;cursor:pointer;text-decoration:none;transition:all .2s;
+}
+.nav-cta:hover{background:var(--gold);color:var(--white)}
+
+/* HERO */
+.hero{
+  display:grid;grid-template-columns:1fr 1fr;min-height:80vh;
+  align-items:center;padding:4rem 3rem;background:var(--light);
+}
+.hero-text{padding-right:3rem}
+.hero-eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem}
+.hero-title{font-family:var(--ff);font-size:4.2rem;font-weight:300;line-height:1.1;color:var(--dark);margin-bottom:1.5rem}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:.92rem;line-height:1.8;color:var(--mid);max-width:380px;margin-bottom:2.5rem}
+.hero-actions{display:flex;gap:1rem;align-items:center}
+.btn-primary{padding:.85rem 2rem;background:var(--dark);color:var(--white);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s;display:inline-block}
+.btn-primary:hover{background:var(--gold)}
+.btn-ghost{font-size:.8rem;letter-spacing:.08em;color:var(--mid);text-decoration:none;border-bottom:1px solid transparent;transition:all .2s}
+.btn-ghost:hover{color:var(--dark);border-color:var(--dark)}
+.hero-visual{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.hero-img-block{
+  background:var(--gold-light);border-radius:2px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff);font-size:.82rem;color:#9A8060;letter-spacing:.05em;text-align:center;
+}
+.hero-img-block:first-child{grid-row:span 2;min-height:300px}
+.hero-img-block:nth-child(2){min-height:145px}
+.hero-img-block:nth-child(3){min-height:145px}
+.hero-img-block img{width:100%;height:100%;object-fit:cover}
+
+/* STATS */
+.stats-bar{
+  display:flex;justify-content:center;gap:4rem;padding:2rem 3rem;
+  border-bottom:.5px solid #E0DAD3;background:var(--white);
+}
+.stat{text-align:center}
+.stat-num{font-family:var(--ff);font-size:2.2rem;font-weight:500;color:var(--dark)}
+.stat-label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-top:.2rem}
+
+/* SERVICES */
+.section{padding:5rem 3rem}
+.section-label{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem}
+.section-title{font-family:var(--ff);font-size:2.8rem;font-weight:300;color:var(--dark);margin-bottom:1rem}
+.section-sub{font-size:.9rem;line-height:1.8;color:var(--mid);max-width:480px}
+.services-section{background:var(--light)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5px;margin-top:3rem;background:#D8D0C4}
+.service-card{background:var(--white);padding:2rem 1.75rem;display:flex;flex-direction:column;gap:.75rem;transition:background .25s}
+.service-card:hover{background:var(--dark)}
+.service-card:hover .svc-name,.service-card:hover .svc-price{color:var(--white)}
+.service-card:hover .svc-desc{color:#AAA}
+.service-card:hover .svc-tag{background:#333;color:#888}
+.svc-img{width:100%;height:140px;object-fit:cover;border-radius:1px;margin-bottom:.25rem;background:#f0ebe3;display:block}
+.svc-img-placeholder{width:100%;height:140px;background:var(--gold-light);display:flex;align-items:center;justify-content:center;font-family:var(--ff);font-size:.8rem;color:#9A8060;border-radius:1px;margin-bottom:.25rem}
+.svc-name{font-family:var(--ff);font-size:1.35rem;font-weight:500;color:var(--dark);transition:color .25s}
+.svc-price{font-size:1.1rem;font-weight:500;color:var(--gold);transition:color .25s}
+.svc-desc{font-size:.82rem;line-height:1.6;color:var(--mid);transition:color .25s}
+.svc-tag{display:inline-block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .6rem;background:#F0EBE3;color:#8A7A6A;border-radius:2px;margin-top:auto;transition:all .25s}
+
+/* ABOUT */
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.about-img-wrap{
+  aspect-ratio:4/5;background:linear-gradient(140deg,#DDD0BC,#C4B09A);
+  border-radius:2px;overflow:hidden;position:relative;
+  display:flex;align-items:flex-end;padding:1.5rem;
+}
+.about-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.about-img-label{font-family:var(--ff);font-size:.9rem;font-style:italic;color:#8A7A6A;position:relative;z-index:1}
+.about-quote{
+  font-family:var(--ff);font-size:1.5rem;font-style:italic;font-weight:300;
+  line-height:1.5;color:var(--dark);margin:2rem 0;padding-left:1.5rem;border-left:2px solid var(--gold);
+}
+.about-body{font-size:.9rem;line-height:1.8;color:var(--mid)}
+
+/* GALLERY */
+.gallery-section{background:var(--dark)}
+.gallery-section .section-label{color:var(--gold)}
+.gallery-section .section-title{color:var(--white)}
+.gallery-section .section-sub{color:#888}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:4px;margin-top:3rem}
+.gallery-item{
+  background:#2A2A2A;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff);font-style:italic;color:#555;font-size:.88rem;cursor:pointer;transition:opacity .2s;
+}
+.gallery-item:hover{opacity:.85}
+.gallery-item img{width:100%;height:100%;object-fit:cover}
+.gallery-item.wide{grid-column:span 2}
+.gallery-item.tall{grid-row:span 2}
+
+/* BOOKING */
+.booking-section{background:var(--light)}
+.booking-inner{display:grid;grid-template-columns:1fr 1.2fr;gap:4rem;align-items:start;margin-top:3rem}
+.booking-info p{font-size:.88rem;line-height:1.8;color:var(--mid);margin-bottom:1.5rem}
+.contact-items{display:flex;flex-direction:column;gap:1rem}
+.contact-item{display:flex;align-items:center;gap:.75rem;font-size:.85rem;color:var(--mid)}
+.booking-form{background:var(--white);padding:2.5rem;border:.5px solid #D0C8BC}
+.form-row{margin-bottom:1.25rem}
+.form-row label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-bottom:.4rem}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;padding:.75rem 1rem;border:.5px solid #D0C8BC;
+  font-family:var(--fb);font-size:.88rem;color:var(--dark);background:var(--white);outline:none;transition:border-color .2s;
+}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--gold)}
+.form-row textarea{resize:vertical;min-height:100px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-submit{
+  width:100%;padding:1rem;background:var(--dark);color:var(--white);
+  font-family:var(--fb);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+  border:none;cursor:pointer;transition:background .2s;margin-top:.5rem;
+}
+.form-submit:hover{background:var(--gold)}
+
+/* FOOTER */
+footer{
+  padding:3rem;background:var(--dark);color:#888;
+  display:flex;justify-content:space-between;align-items:center;font-size:.78rem;
+}
+.footer-logo{font-family:var(--ff);font-size:1.2rem;color:var(--white);font-weight:300}
+.footer-links{display:flex;gap:2rem}
+.footer-links a{color:#888;text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--gold)}
+.footer-social{display:flex;gap:1rem;font-size:1.2rem}
+.footer-social a{color:#888;text-decoration:none;transition:color .2s}
+.footer-social a:hover{color:var(--gold)}
+
+/* LIGHTBOX */
+#lightbox{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9997;
+  align-items:center;justify-content:center;
+}
+#lightbox.open{display:flex}
+#lightbox img{max-width:90vw;max-height:90vh;object-fit:contain}
+#lightbox-close{position:fixed;top:1.5rem;right:1.5rem;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.25rem}.nav-links{display:none}
+  .hero{grid-template-columns:1fr;min-height:auto;padding:3rem 1.5rem}
+  .hero-text{padding-right:0;margin-bottom:2rem}
+  .hero-title{font-size:2.8rem}
+  .section{padding:3.5rem 1.5rem}
+  .about-inner,.booking-inner{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .gallery-item.wide{grid-column:span 1}
+  .stats-bar{gap:2rem;flex-wrap:wrap;padding:1.5rem}
+  footer{flex-direction:column;gap:1.5rem;text-align:center}
+  #editor-panel{width:100vw;right:-100vw}
+}
+</style>
+</head>
+<body>
+
+<!-- SITE -->
+<nav>
+  <a class="nav-logo" id="site-name-nav" href="#">Braided By Fifi</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#booking">Contact</a></li>
+  </ul>
+  <a href="#booking" class="nav-cta">Book Now</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow" id="hero-eyebrow">Austin, Texas · Est. 2020</p>
+    <h1 class="hero-title" id="hero-title">Braids that<br>tell your <em>story</em></h1>
+    <p class="hero-sub" id="hero-sub">Precision braiding for every texture and style. From knotless box braids to intricate cornrows — your hair, elevated.</p>
+    <div class="hero-actions">
+      <a href="#booking" class="btn-primary">Book a Session</a>
+      <a href="#services" class="btn-ghost">View Services →</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-img-block" id="hero-img-1" onclick="triggerHeroUpload(0)">
+      <span class="img-hint">Click to add photo</span>
+    </div>
+    <div class="hero-img-block" id="hero-img-2" onclick="triggerHeroUpload(1)">
+      <span class="img-hint">Click to add photo</span>
+    </div>
+    <div class="hero-img-block" id="hero-img-3" onclick="triggerHeroUpload(2)">
+      <span class="img-hint">Click to add photo</span>
+    </div>
+  </div>
+</section>
+
+<div class="stats-bar" id="stats-bar">
+  <div class="stat"><div class="stat-num" id="stat1-num">500+</div><div class="stat-label" id="stat1-label">Clients Served</div></div>
+  <div class="stat"><div class="stat-num" id="stat2-num">4+</div><div class="stat-label" id="stat2-label">Years Experience</div></div>
+  <div class="stat"><div class="stat-num" id="stat3-num">15+</div><div class="stat-label" id="stat3-label">Braid Styles</div></div>
+  <div class="stat"><div class="stat-num" id="stat4-num">Austin</div><div class="stat-label" id="stat4-label">Based & Booking</div></div>
+</div>
+
+<section class="section services-section" id="services">
+  <p class="section-label">What We Offer</p>
+  <h2 class="section-title">Services &amp; Pricing</h2>
+  <p class="section-sub" id="services-sub">All styles include a consultation, wash &amp; blow-dry prep, and take-down advice.</p>
+  <div class="services-grid" id="services-grid"></div>
+</section>
+
+<section class="section" id="about">
+  <div class="about-inner">
+    <div class="about-img-wrap" id="about-img-wrap" onclick="triggerAboutUpload()" style="cursor:pointer" title="Click to add photo">
+      <div class="about-img-label" id="about-img-label">Click to add photo</div>
+    </div>
+    <div class="about-text">
+      <p class="section-label">About Fifi</p>
+      <h2 class="section-title" id="about-title">Hair is art.<br>You are the canvas.</h2>
+      <blockquote class="about-quote" id="about-quote">"Every head of hair tells a story — I'm just here to help you tell it beautifully."</blockquote>
+      <p class="about-body" id="about-body">Hi, I'm Fifi — an Austin-based hair braider with a passion for protective styles that celebrate natural hair in every texture and form.<br><br>I've been braiding since I was a little girl, learning from family and refining my craft over years of professional experience. Every client gets my full attention, whether it's a quick cornrow refresh or an all-day faux loc install.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section gallery-section" id="gallery">
+  <p class="section-label">Portfolio</p>
+  <h2 class="section-title">The Work</h2>
+  <p class="section-sub" id="gallery-sub">A selection of recent styles. Follow on Instagram for daily inspiration.</p>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<section class="section booking-section" id="booking">
+  <p class="section-label">Get in Touch</p>
+  <h2 class="section-title">Book a Session</h2>
+  <p class="section-sub">Fill out the form and I'll reach out within 24 hours to confirm your appointment.</p>
+  <div class="booking-inner">
+    <div class="booking-info">
+      <p id="booking-note">All appointments are by request. A 30% non-refundable deposit secures your date.</p>
+      <div class="contact-items">
+        <div class="contact-item">📍 <span id="contact-location">Austin, TX</span></div>
+        <div class="contact-item">🕐 <span id="contact-hours">Mon – Sat, 9am – 7pm</span></div>
+        <div class="contact-item">📸 <span id="contact-instagram">@braidedbyfifi</span></div>
+        <div class="contact-item">✉️ <span id="contact-email">hello@braidedbyfifi.com</span></div>
+      </div>
+    </div>
+    <div class="booking-form">
+      <div class="form-grid">
+        <div class="form-row"><label>First Name</label><input type="text" placeholder="Amara"></div>
+        <div class="form-row"><label>Last Name</label><input type="text" placeholder="Williams"></div>
+      </div>
+      <div class="form-row"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+      <div class="form-row"><label>Phone</label><input type="tel" placeholder="(512) 000-0000"></div>
+      <div class="form-row"><label>Service</label>
+        <select id="booking-service-select"><option value="">Select a style…</option></select>
+      </div>
+      <div class="form-row"><label>Preferred Date</label><input type="date"></div>
+      <div class="form-row"><label>Notes (optional)</label><textarea placeholder="Hair length, inspo photos, special requests…"></textarea></div>
+      <button class="form-submit" onclick="submitBooking()">Request Appointment</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo" id="footer-name">Braided By Fifi</div>
+  <div class="footer-links">
+    <a href="#services">Services</a><a href="#about">About</a>
+    <a href="#gallery">Gallery</a><a href="#booking">Book</a>
+  </div>
+  <div class="footer-social">
+    <a href="#" id="footer-ig" title="Instagram">📸</a>
+    <a href="#" id="footer-tt" title="TikTok">🎵</a>
+  </div>
+</footer>
+
+<div id="lightbox">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- EDITOR BUTTON + PANEL -->
+<button id="editor-toggle" onclick="toggleEditor()">✏️ Edit Site</button>
+
+<div id="editor-panel">
+  <div class="ep-header">
+    <h2>Site Editor</h2>
+    <button class="ep-close" onclick="toggleEditor()">✕</button>
+  </div>
+  <div class="ep-tabs">
+    <button class="ep-tab active" onclick="switchTab('general')">General</button>
+    <button class="ep-tab" onclick="switchTab('services')">Services</button>
+    <button class="ep-tab" onclick="switchTab('gallery')">Gallery</button>
+    <button class="ep-tab" onclick="switchTab('about')">About</button>
+  </div>
+  <div class="ep-body">
+
+    <!-- GENERAL TAB -->
+    <div class="ep-section active" id="tab-general">
+      <div class="field-group"><label>Business Name</label><input type="text" id="ep-name" value="Braided By Fifi" oninput="updateGeneral()"></div>
+      <div class="field-group"><label>Tagline / Hero Subtitle</label><textarea id="ep-sub" oninput="updateGeneral()">Precision braiding for every texture and style. From knotless box braids to intricate cornrows — your hair, elevated.</textarea></div>
+      <div class="field-group"><label>Location Line (e.g. Austin, Texas · Est. 2020)</label><input type="text" id="ep-eyebrow" value="Austin, Texas · Est. 2020" oninput="updateGeneral()"></div>
+      <hr class="ep-divider">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.75rem;color:#111">Hero Photos</p>
+      <p style="font-size:.75rem;color:#aaa;margin-bottom:.75rem">You can also click the photos on the site to change them.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1rem">
+        <div class="img-upload-box" onclick="triggerHeroUpload(0)"><p>Photo 1<br>(tall)</p></div>
+        <div class="img-upload-box" onclick="triggerHeroUpload(1)"><p>Photo 2</p></div>
+        <div class="img-upload-box" onclick="triggerHeroUpload(2)"><p>Photo 3</p></div>
+      </div>
+      <hr class="ep-divider">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.75rem;color:#111">Stats Bar</p>
+      <div class="form-grid" style="margin-bottom:.75rem">
+        <div class="field-group"><label>Stat 1 Number</label><input type="text" id="ep-s1n" value="500+" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 1 Label</label><input type="text" id="ep-s1l" value="Clients Served" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 2 Number</label><input type="text" id="ep-s2n" value="4+" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 2 Label</label><input type="text" id="ep-s2l" value="Years Experience" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 3 Number</label><input type="text" id="ep-s3n" value="15+" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 3 Label</label><input type="text" id="ep-s3l" value="Braid Styles" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 4 Number</label><input type="text" id="ep-s4n" value="Austin" oninput="updateStats()"></div>
+        <div class="field-group"><label>Stat 4 Label</label><input type="text" id="ep-s4l" value="Based & Booking" oninput="updateStats()"></div>
+      </div>
+      <hr class="ep-divider">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.75rem;color:#111">Contact Info</p>
+      <div class="field-group"><label>Location</label><input type="text" id="ep-location" value="Austin, TX" oninput="updateContact()"></div>
+      <div class="field-group"><label>Hours</label><input type="text" id="ep-hours" value="Mon – Sat, 9am – 7pm" oninput="updateContact()"></div>
+      <div class="field-group"><label>Instagram Handle</label><input type="text" id="ep-instagram" value="@braidedbyfifi" oninput="updateContact()"></div>
+      <div class="field-group"><label>Email</label><input type="text" id="ep-email" value="hello@braidedbyfifi.com" oninput="updateContact()"></div>
+      <div class="field-group"><label>Booking Note</label><textarea id="ep-booking-note" oninput="updateContact()">All appointments are by request. A 30% non-refundable deposit secures your date.</textarea></div>
+      <hr class="ep-divider">
+      <p style="font-size:.8rem;font-weight:500;margin-bottom:.75rem;color:#111">Brand Colors</p>
+      <div class="color-row">
+        <div class="color-swatch"><input type="color" value="#B89A6A" oninput="updateColor('--gold',this.value)"><span>Gold Accent</span></div>
+        <div class="color-swatch"><input type="color" value="#1A1A1A" oninput="updateColor('--dark',this.value)"><span>Dark Color</span></div>
+      </div>
+    </div>
+
+    <!-- SERVICES TAB -->
+    <div class="ep-section" id="tab-services">
+      <p style="font-size:.8rem;color:#888;margin-bottom:1rem">Add, edit, or remove your services. Each card appears on the site live.</p>
+      <div id="ep-services-list"></div>
+      <button class="ep-btn" onclick="addService()">+ Add Service</button>
+    </div>
+
+    <!-- GALLERY TAB -->
+    <div class="ep-section" id="tab-gallery">
+      <p style="font-size:.8rem;color:#888;margin-bottom:.75rem">Add up to 12 portfolio photos. Click a slot to upload.</p>
+      <div class="gallery-editor-grid" id="ep-gallery-grid"></div>
+      <button class="ep-btn" onclick="addGallerySlot()">+ Add Photo Slot</button>
+      <p class="upload-hint">Photos display in a mosaic grid. First photo spans 2 columns. 4th photo spans 2 rows.</p>
+    </div>
+
+    <!-- ABOUT TAB -->
+    <div class="ep-section" id="tab-about">
+      <div class="field-group"><label>Section Headline</label><textarea id="ep-about-title" oninput="updateAbout()">Hair is art.
+You are the canvas.</textarea></div>
+      <div class="field-group"><label>Pull Quote</label><textarea id="ep-about-quote" oninput="updateAbout()">"Every head of hair tells a story — I'm just here to help you tell it beautifully."</textarea></div>
+      <div class="field-group"><label>Bio Text</label><textarea id="ep-about-body" style="min-height:150px" oninput="updateAbout()">Hi, I'm Fifi — an Austin-based hair braider with a passion for protective styles that celebrate natural hair in every texture and form.
+
+I've been braiding since I was a little girl, learning from family and refining my craft over years of professional experience. Every client gets my full attention, whether it's a quick cornrow refresh or an all-day faux loc install.</textarea></div>
+      <div class="field-group">
+        <label>About Photo</label>
+        <div class="img-upload-box" onclick="triggerAboutUpload()" id="ep-about-img-box">
+          <p>Click to upload photo</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="file-hero-0" accept="image/*" style="display:none" onchange="loadHeroImage(event,0)">
+<input type="file" id="file-hero-1" accept="image/*" style="display:none" onchange="loadHeroImage(event,1)">
+<input type="file" id="file-hero-2" accept="image/*" style="display:none" onchange="loadHeroImage(event,2)">
+<input type="file" id="file-about" accept="image/*" style="display:none" onchange="loadAboutImage(event)">
+<input type="file" id="file-svc-img" accept="image/*" style="display:none">
+<input type="file" id="file-gallery-img" accept="image/*" style="display:none">
+
+<script>
+// ── DATA ──
+var data = {
+  services: [
+    {id:1,name:"Knotless Box Braids",price:"From $180",desc:"Lightweight, natural-looking box braids with no tension at the root. Small, medium, and large sizes.",duration:"3–5 hrs",img:""},
+    {id:2,name:"Cornrows",price:"From $80",desc:"Clean, sleek cornrows — straight back, curved, or custom patterns for any occasion.",duration:"1–3 hrs",img:""},
+    {id:3,name:"Goddess Braids",price:"From $120",desc:"Oversized, flowing braids with curly ends for a soft, voluminous look.",duration:"2–4 hrs",img:""},
+    {id:4,name:"Faux Locs",price:"From $200",desc:"Soft, distressed, or butterfly faux locs for a natural, bohemian aesthetic that lasts months.",duration:"4–6 hrs",img:""},
+    {id:5,name:"Stitch Braids",price:"From $100",desc:"Precise stitch patterns along the hairline for a polished, editorial finish.",duration:"2–3 hrs",img:""},
+    {id:6,name:"Kids' Styles",price:"From $60",desc:"Gentle, low-tension styles for little ones. Box braids, cornrows, and beaded styles.",duration:"1–2 hrs",img:""}
+  ],
+  gallery: Array(6).fill(""),
+  nextId: 7
+};
+var activeSvcUploadId = null;
+var activeGallerySlot = null;
+
+// ── RENDER ──
+function renderServices(){
+  var grid = document.getElementById('services-grid');
+  var sel = document.getElementById('booking-service-select');
+  grid.innerHTML = '';
+  sel.innerHTML = '<option value="">Select a style…</option>';
+  data.services.forEach(function(s){
+    // site card
+    var card = document.createElement('div');
+    card.className = 'service-card';
+    var imgHtml = s.img
+      ? '<img class="svc-img" src="'+s.img+'" alt="'+s.name+'">'
+      : '<div class="svc-img-placeholder">Add photo</div>';
+    card.innerHTML = imgHtml +
+      '<div class="svc-name">'+s.name+'</div>'+
+      '<div class="svc-price">'+s.price+'</div>'+
+      '<div class="svc-desc">'+s.desc+'</div>'+
+      (s.duration?'<div class="svc-tag">'+s.duration+'</div>':'');
+    grid.appendChild(card);
+    // booking select
+    var opt = document.createElement('option');
+    opt.value = s.name; opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+  renderEditorServices();
+}
+
+function renderEditorServices(){
+  var list = document.getElementById('ep-services-list');
+  list.innerHTML = '';
+  data.services.forEach(function(s){
+    var item = document.createElement('div');
+    item.className = 'service-editor-item';
+    item.innerHTML =
+      '<div class="item-header">'+
+        '<span class="item-title">'+s.name+'</span>'+
+        '<button class="mini-btn danger" onclick="removeService('+s.id+')">Remove</button>'+
+      '</div>'+
+      '<div class="field-group"><label>Service Name</label><input type="text" value="'+esc(s.name)+'" oninput="updateSvc('+s.id+',\'name\',this.value)"></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">'+
+        '<div class="field-group"><label>Price</label><input type="text" value="'+esc(s.price)+'" oninput="updateSvc('+s.id+',\'price\',this.value)"></div>'+
+        '<div class="field-group"><label>Duration</label><input type="text" value="'+esc(s.duration)+'" oninput="updateSvc('+s.id+',\'duration\',this.value)"></div>'+
+      '</div>'+
+      '<div class="field-group"><label>Description</label><textarea oninput="updateSvc('+s.id+',\'desc\',this.value)">'+esc(s.desc)+'</textarea></div>'+
+      '<div class="field-group"><label>Service Photo</label>'+
+        '<div class="img-upload-box" onclick="triggerSvcUpload('+s.id+')">'+
+          (s.img?'<img src="'+s.img+'" style="width:100%;max-height:100px;object-fit:cover;border-radius:2px;margin-bottom:.4rem">':'')+'<p>'+(s.img?'Click to change photo':'Click to add photo')+'</p>'+
+        '</div>'+
+      '</div>';
+    list.appendChild(item);
+  });
+}
+
+function renderGallery(){
+  var grid = document.getElementById('gallery-grid');
+  grid.innerHTML = '';
+  data.gallery.forEach(function(img,i){
+    var item = document.createElement('div');
+    item.className = 'gallery-item' + (i===0?' wide':'') + (i===3?' tall':'');
+    if(img){
+      item.innerHTML = '<img src="'+img+'" alt="Gallery photo '+(i+1)+'" onclick="openLightbox(\''+img+'\')">'; 
+    } else {
+      item.innerHTML = '<span>Add photo</span>';
+      item.onclick = function(){ triggerGalleryUpload(i); };
+    }
+    grid.appendChild(item);
+  });
+  renderEditorGallery();
+}
+
+function renderEditorGallery(){
+  var g = document.getElementById('ep-gallery-grid');
+  g.innerHTML = '';
+  data.gallery.forEach(function(img,i){
+    var thumb = document.createElement('div');
+    thumb.className = 'gallery-thumb';
+    thumb.onclick = function(){ triggerGalleryUpload(i); };
+    if(img){
+      thumb.innerHTML = '<img src="'+img+'" alt="">'+
+        '<div class="thumb-overlay">'+
+          '<button onclick="event.stopPropagation();triggerGalleryUpload('+i+')">Change</button>'+
+          '<button onclick="event.stopPropagation();removeGalleryPhoto('+i+')">Remove</button>'+
+        '</div>';
+    } else {
+      thumb.innerHTML = '<div class="empty-label">+ Add<br>Photo '+(i+1)+'</div>';
+    }
+    g.appendChild(thumb);
+  });
+}
+
+// ── UPDATE FUNCTIONS ──
+function updateGeneral(){
+  var name = document.getElementById('ep-name').value;
+  document.getElementById('site-name-nav').textContent = name;
+  document.getElementById('footer-name').textContent = name;
+  document.title = name;
+  document.getElementById('hero-eyebrow').textContent = document.getElementById('ep-eyebrow').value;
+  var sub = document.getElementById('ep-sub').value;
+  document.getElementById('hero-sub').textContent = sub;
+}
+function updateStats(){
+  ['1','2','3','4'].forEach(function(n){
+    document.getElementById('stat'+n+'-num').textContent = document.getElementById('ep-s'+n+'n').value;
+    document.getElementById('stat'+n+'-label').textContent = document.getElementById('ep-s'+n+'l').value;
+  });
+}
+function updateContact(){
+  document.getElementById('contact-location').textContent = document.getElementById('ep-location').value;
+  document.getElementById('contact-hours').textContent = document.getElementById('ep-hours').value;
+  document.getElementById('contact-instagram').textContent = document.getElementById('ep-instagram').value;
+  document.getElementById('contact-email').textContent = document.getElementById('ep-email').value;
+  document.getElementById('booking-note').textContent = document.getElementById('ep-booking-note').value;
+}
+function updateAbout(){
+  var title = document.getElementById('ep-about-title').value;
+  document.getElementById('about-title').innerHTML = title.replace(/\n/g,'<br>');
+  document.getElementById('about-quote').textContent = document.getElementById('ep-about-quote').value;
+  var body = document.getElementById('ep-about-body').value;
+  document.getElementById('about-body').innerHTML = body.replace(/\n\n/g,'<br><br>');
+}
+function updateColor(varName, val){
+  document.documentElement.style.setProperty(varName, val);
+}
+function updateSvc(id,field,val){
+  var s = data.services.find(function(x){return x.id===id});
+  if(s){ s[field]=val; renderServices(); }
+}
+function addService(){
+  data.services.push({id:data.nextId++,name:"New Style",price:"From $0",desc:"Describe this style.",duration:"",img:""});
+  renderServices();
+  document.getElementById('ep-services-list').lastElementChild.scrollIntoView({behavior:'smooth'});
+}
+function removeService(id){
+  if(!confirm('Remove this service?'))return;
+  data.services = data.services.filter(function(s){return s.id!==id});
+  renderServices();
+}
+function addGallerySlot(){
+  if(data.gallery.length>=12){alert('Max 12 gallery photos.');return;}
+  data.gallery.push("");
+  renderGallery();
+}
+function removeGalleryPhoto(i){
+  data.gallery[i]="";
+  renderGallery();
+}
+
+// ── UPLOADS ──
+function triggerHeroUpload(idx){ document.getElementById('file-hero-'+idx).click(); }
+function loadHeroImage(e,idx){
+  var f=e.target.files[0]; if(!f)return;
+  var r=new FileReader(); r.onload=function(ev){
+    var block=document.getElementById('hero-img-'+(idx+1));
+    block.innerHTML='<img src="'+ev.target.result+'" style="width:100%;height:100%;object-fit:cover">';
+  }; r.readAsDataURL(f);
+}
+function triggerAboutUpload(){ document.getElementById('file-about').click(); }
+function loadAboutImage(e){
+  var f=e.target.files[0]; if(!f)return;
+  var r=new FileReader(); r.onload=function(ev){
+    var wrap=document.getElementById('about-img-wrap');
+    var existing=wrap.querySelector('img');
+    if(existing)wrap.removeChild(existing);
+    var img=document.createElement('img');
+    img.src=ev.target.result; img.alt='Fifi';
+    wrap.insertBefore(img,wrap.firstChild);
+    document.getElementById('about-img-label').textContent='';
+    var box=document.getElementById('ep-about-img-box');
+    box.innerHTML='<img src="'+ev.target.result+'" style="width:100%;max-height:120px;object-fit:cover;border-radius:2px;margin-bottom:.4rem"><p>Click to change photo</p>';
+  }; r.readAsDataURL(f);
+}
+function triggerSvcUpload(id){
+  activeSvcUploadId=id;
+  var fi=document.getElementById('file-svc-img');
+  fi.onchange=function(e){
+    var f=e.target.files[0]; if(!f)return;
+    var r=new FileReader(); r.onload=function(ev){
+      var s=data.services.find(function(x){return x.id===activeSvcUploadId});
+      if(s){s.img=ev.target.result;renderServices();}
+      fi.value='';
+    }; r.readAsDataURL(f);
+  };
+  fi.click();
+}
+function triggerGalleryUpload(i){
+  activeGallerySlot=i;
+  var fi=document.getElementById('file-gallery-img');
+  fi.onchange=function(e){
+    var f=e.target.files[0]; if(!f)return;
+    var r=new FileReader(); r.onload=function(ev){
+      data.gallery[activeGallerySlot]=ev.target.result;
+      renderGallery(); fi.value='';
+    }; r.readAsDataURL(f);
+  };
+  fi.click();
+}
+
+// ── UI ──
+function toggleEditor(){
+  document.getElementById('editor-panel').classList.toggle('open');
+}
+function switchTab(tab){
+  document.querySelectorAll('.ep-tab').forEach(function(t,i){
+    t.classList.toggle('active',['general','services','gallery','about'][i]===tab);
+  });
+  document.querySelectorAll('.ep-section').forEach(function(s){
+    s.classList.toggle('active',s.id==='tab-'+tab);
+  });
+}
+function openLightbox(src){
+  document.getElementById('lightbox-img').src=src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+}
+function submitBooking(){
+  alert('Thank you! Your appointment request has been sent. Fifi will reach out within 24 hours. 💛');
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ── INIT ──
+renderServices();
+renderGallery();
+</script>
+</body>
+</html>
